@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แต่งหน้าแต่งตัว 👗</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #fce4ec, #f8bbd0, #e1bee7);
+  min-height: 100vh;
+  padding: 16px;
+}
+h1 {
+  text-align: center;
+  color: #880e4f;
+  font-size: 1.8rem;
+  margin-bottom: 6px;
+  text-shadow: 1px 1px 0 #f48fb1;
+}
+.subtitle { text-align: center; color: #ad1457; font-size: 0.9rem; margin-bottom: 16px; }
+
+/* ── lobby ── */
+#lobby {
+  max-width: 480px; margin: 0 auto;
+  background: #fff9; backdrop-filter: blur(8px);
+  border-radius: 20px; padding: 28px; text-align: center;
+  box-shadow: 0 8px 32px #f48fb155;
+}
+#lobby h2 { color: #880e4f; margin-bottom: 16px; }
+.player-inputs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.player-row { display: flex; align-items: center; gap: 8px; }
+.player-row label { width: 70px; color: #880e4f; font-weight: 600; font-size: 0.9rem; }
+.player-row input {
+  flex: 1; padding: 8px 12px; border: 2px solid #f48fb1;
+  border-radius: 20px; font-size: 0.95rem; outline: none;
+  background: #fff8;
+}
+.player-row input:focus { border-color: #e91e8c; }
+.player-count { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+.cnt-btn {
+  padding: 6px 16px; border: 2px solid #f48fb1; border-radius: 20px;
+  background: #fff; color: #880e4f; cursor: pointer; font-weight: 600;
+  transition: all 0.2s;
+}
+.cnt-btn.active { background: #e91e8c; color: #fff; border-color: #e91e8c; }
+.start-btn {
+  padding: 12px 36px; background: linear-gradient(135deg, #e91e8c, #880e4f);
+  color: #fff; border: none; border-radius: 30px; font-size: 1.1rem;
+  cursor: pointer; box-shadow: 0 4px 16px #e91e8c55; transition: transform 0.2s;
+}
+.start-btn:hover { transform: scale(1.05); }
+
+/* ── game ── */
+#game { display: none; }
+.turn-banner {
+  text-align: center; background: linear-gradient(135deg, #e91e8c, #880e4f);
+  color: #fff; padding: 10px 20px; border-radius: 30px;
+  font-size: 1.1rem; font-weight: 700; margin-bottom: 14px;
+  box-shadow: 0 4px 12px #e91e8c44;
+}
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.player-card {
+  background: #fff9; backdrop-filter: blur(6px);
+  border-radius: 18px; padding: 14px;
+  box-shadow: 0 4px 16px #f48fb133;
+  border: 3px solid transparent;
+  transition: border 0.3s;
+}
+.player-card.active-player { border-color: #e91e8c; box-shadow: 0 0 20px #e91e8c55; }
+.player-card h3 { color: #880e4f; font-size: 1rem; margin-bottom: 10px; text-align: center; }
+
+/* character */
+.character {
+  width: 120px; height: 200px; margin: 0 auto 10px;
+  position: relative; user-select: none;
+}
+.char-layer {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem; line-height: 1;
+}
+.char-body   { font-size: 5.5rem; top: 40px; }
+.char-face   { font-size: 2.2rem; top: 0px; left: 50%; transform: translateX(-50%); position: absolute; }
+.char-hair   { font-size: 2rem; top: -10px; left: 50%; transform: translateX(-50%); position: absolute; }
+.char-acc    { font-size: 1.5rem; top: 2px; left: 68%; position: absolute; }
+.char-shoes  { font-size: 1.8rem; bottom: -10px; left: 50%; transform: translateX(-50%); position: absolute; }
+.char-bg     { font-size: 7rem; opacity: 0.18; top: 50%; left: 50%; transform: translate(-50%,-50%); position: absolute; }
+
+/* options panel */
+.options-panel { display: none; }
+.options-panel.visible { display: block; }
+.opt-section { margin-bottom: 8px; }
+.opt-label { font-size: 0.72rem; color: #ad1457; font-weight: 700; margin-bottom: 4px; }
+.opt-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.opt-btn {
+  padding: 3px 8px; border: 1.5px solid #f48fb1; border-radius: 12px;
+  background: #fff8; cursor: pointer; font-size: 1.1rem;
+  transition: all 0.15s;
+}
+.opt-btn:hover { background: #fce4ec; }
+.opt-btn.selected { background: #e91e8c; border-color: #e91e8c; }
+
+.score-badge {
+  text-align: center; font-size: 0.8rem; color: #880e4f;
+  font-weight: 700; margin-top: 6px;
+}
+
+/* controls */
+.game-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.ctrl-btn {
+  padding: 10px 24px; border: none; border-radius: 24px;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: transform 0.2s;
+}
+.ctrl-btn:hover { transform: scale(1.05); }
+.btn-next  { background: linear-gradient(135deg,#e91e8c,#880e4f); color:#fff; }
+.btn-score { background: linear-gradient(135deg,#ff9800,#e65100); color:#fff; }
+.btn-reset { background: #fff; color: #880e4f; border: 2px solid #f48fb1; }
+
+/* scoreboard */
+#scoreboard {
+  display: none; max-width: 480px; margin: 0 auto;
+  background: #fff9; border-radius: 20px; padding: 24px;
+  text-align: center; box-shadow: 0 8px 32px #f48fb155;
+}
+#scoreboard h2 { color: #880e4f; margin-bottom: 16px; font-size: 1.4rem; }
+.score-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-radius: 12px; margin-bottom: 8px;
+  background: #fce4ec; font-weight: 600; color: #880e4f;
+}
+.score-row.gold   { background: linear-gradient(135deg,#fff176,#ffd54f); }
+.score-row.silver { background: linear-gradient(135deg,#e0e0e0,#bdbdbd); }
+.score-row.bronze { background: linear-gradient(135deg,#ffccbc,#ff8a65); }
+.rank-icon { font-size: 1.4rem; }
+.play-again {
+  margin-top: 16px; padding: 12px 32px;
+  background: linear-gradient(135deg,#e91e8c,#880e4f);
+  color:#fff; border:none; border-radius:30px;
+  font-size:1rem; cursor:pointer; font-weight:700;
+}
+</style>
+</head>
+<body>
+<h1>👗 แต่งหน้าแต่งตัว</h1>
+<p class="subtitle">ผู้เล่นสูงสุด 5 คน · ผลัดกันแต่งตัวให้สวยที่สุด!</p>
+
+<!-- LOBBY -->
+<div id="lobby">
+  <h2>🎀 ตั้งค่าผู้เล่น</h2>
+  <div style="margin-bottom:12px;color:#ad1457;font-size:0.9rem">เลือกจำนวนผู้เล่น:</div>
+  <div class="player-count">
+    <button class="cnt-btn active" onclick="setCount(1)">1</button>
+    <button class="cnt-btn" onclick="setCount(2)">2</button>
+    <button class="cnt-btn" onclick="setCount(3)">3</button>
+    <button class="cnt-btn" onclick="setCount(4)">4</button>
+    <button class="cnt-btn" onclick="setCount(5)">5</button>
+  </div>
+  <div class="player-inputs" id="player-inputs"></div>
+  <button class="start-btn" onclick="startGame()">✨ เริ่มเกม!</button>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="turn-banner" id="turn-banner">🎨 ถึงตาของ ...</div>
+  <div class="players-grid" id="players-grid"></div>
+  <div class="game-controls">
+    <button class="ctrl-btn btn-next"  onclick="nextTurn()">ถัดไป ➡️</button>
+    <button class="ctrl-btn btn-score" onclick="showScore()">🏆 ดูคะแนน</button>
+    <button class="ctrl-btn btn-reset" onclick="resetGame()">🔄 เริ่มใหม่</button>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div id="scoreboard">
+  <h2>🏆 ผลการแข่งขัน</h2>
+  <div id="score-list"></div>
+  <button class="play-again" onclick="resetGame()">🎀 เล่นอีกครั้ง</button>
+</div>
+
+<script>
+const ITEMS = {
+  hair:  ['👱','👩‍🦰','👩‍🦱','👩‍🦳','👩‍🦲','🧑‍🦱','👲','👸'],
+  face:  ['😊','😍','🥰','😎','🤩','😇','🥳','💅'],
+  outfit:['👗','👘','🥻','👙','🩱','🧥','👔','🥿'],
+  acc:   ['👑','💍','💎','🎀','🕶️','🧣','🎩','💄'],
+  shoes: ['👠','👡','👟','🥾','👢','🩴','🥿','👞'],
+  bg:    ['🌸','🌈','⭐','🌙','🌺','🦋','🌊','🏰'],
+};
+
+const ITEM_LABELS = {
+  hair:'ทรงผม', face:'สีหน้า', outfit:'ชุด', acc:'เครื่องประดับ', shoes:'รองเท้า', bg:'ฉากหลัง'
+};
+
+// score weights per category
+const WEIGHTS = { hair:15, face:10, outfit:25, acc:20, shoes:15, bg:15 };
+
+let playerCount = 1;
+let players = [];
+let currentTurn = 0;
+
+// ── lobby ──────────────────────────────────────────────────────────────────
+function setCount(n) {
+  playerCount = n;
+  document.querySelectorAll('.cnt-btn').forEach((b,i) => b.classList.toggle('active', i+1===n));
+  renderInputs();
+}
+
+function renderInputs() {
+  const c = document.getElementById('player-inputs');
+  c.innerHTML = '';
+  for (let i = 0; i < playerCount; i++) {
+    const colors = ['🩷','💜','💙','💚','🧡'];
+    c.innerHTML += `
+      <div class="player-row">
+        <label>${colors[i]} ผู้เล่น ${i+1}</label>
+        <input id="pname-${i}" type="text" placeholder="ชื่อผู้เล่น ${i+1}" maxlength="12">
+      </div>`;
+  }
+}
+
+function startGame() {
+  players = [];
+  for (let i = 0; i < playerCount; i++) {
+    const name = document.getElementById(`pname-${i}`).value.trim() || `ผู้เล่น ${i+1}`;
+    players.push({
+      name,
+      choices: { hair:'👱', face:'😊', outfit:'👗', acc:'👑', shoes:'👠', bg:'🌸' },
+      score: 0,
+      done: false,
+    });
+  }
+  currentTurn = 0;
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  renderGame();
+}
+
+// ── game ───────────────────────────────────────────────────────────────────
+function renderGame() {
+  const banner = document.getElementById('turn-banner');
+  const p = players[currentTurn];
+  banner.textContent = `🎨 ถึงตาของ ${p.name} แล้ว!`;
+
+  const grid = document.getElementById('players-grid');
+  grid.innerHTML = '';
+
+  players.forEach((pl, idx) => {
+    const isActive = idx === currentTurn && !pl.done;
+    const card = document.createElement('div');
+    card.className = 'player-card' + (isActive ? ' active-player' : '');
+
+    card.innerHTML = `
+      <h3>${pl.name} ${pl.done ? '✅' : (isActive ? '🎨' : '⏳')}</h3>
+      <div class="character">
+        <div class="char-layer char-bg">${pl.choices.bg}</div>
+        <div class="char-layer char-body">${pl.choices.outfit}</div>
+        <div class="char-layer char-face">${pl.choices.face}</div>
+        <div class="char-layer char-hair">${pl.choices.hair}</div>
+        <div class="char-layer char-acc">${pl.choices.acc}</div>
+        <div class="char-layer char-shoes">${pl.choices.shoes}</div>
+      </div>
+      <div class="score-badge">คะแนน: ${pl.score} ⭐</div>
+      <div class="options-panel ${isActive ? 'visible' : ''}" id="opts-${idx}">
+        ${renderOptions(idx)}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderOptions(idx) {
+  return Object.entries(ITEMS).map(([cat, emojis]) => `
+    <div class="opt-section">
+      <div class="opt-label">${ITEM_LABELS[cat]}</div>
+      <div class="opt-items">
+        ${emojis.map(e => `
+          <button class="opt-btn ${players[idx].choices[cat]===e?'selected':''}"
+            onclick="pick(${idx},'${cat}','${e}')">${e}</button>
+        `).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function pick(idx, cat, val) {
+  if (idx !== currentTurn || players[idx].done) return;
+  players[idx].choices[cat] = val;
+  // recalc score: random weight per item index for fun variance
+  let s = 0;
+  Object.entries(players[idx].choices).forEach(([c, v]) => {
+    const itemIdx = ITEMS[c].indexOf(v);
+    s += Math.round(WEIGHTS[c] * (0.6 + (itemIdx % 4) * 0.15));
+  });
+  players[idx].score = s;
+  renderGame();
+}
+
+function nextTurn() {
+  players[currentTurn].done = true;
+  // find next undone player
+  let next = -1;
+  for (let i = currentTurn + 1; i < players.length; i++) {
+    if (!players[i].done) { next = i; break; }
+  }
+  if (next === -1) {
+    // all done
+    showScore();
+  } else {
+    currentTurn = next;
+    renderGame();
+  }
+}
+
+function showScore() {
+  document.getElementById('game').style.display = 'none';
+  const sb = document.getElementById('scoreboard');
+  sb.style.display = 'block';
+
+  const sorted = [...players].sort((a,b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+  const cls    = ['gold','silver','bronze','',''];
+
+  document.getElementById('score-list').innerHTML = sorted.map((p,i) => `
+    <div class="score-row ${cls[i]}">
+      <span class="rank-icon">${medals[i]}</span>
+      <span>${p.name}</span>
+      <span>${p.score} ⭐</span>
+    </div>`).join('');
+}
+
+function resetGame() {
+  players = [];
+  currentTurn = 0;
+  document.getElementById('scoreboard').style.display = 'none';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('lobby').style.display = 'block';
+  renderInputs();
+}
+
+// init
+setCount(1);
+renderInputs();
+</script>
+</body>
+</html>
